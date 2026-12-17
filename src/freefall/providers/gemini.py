@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import re
-from typing import AsyncIterator, Sequence
+from typing import AsyncIterator, Literal, Sequence
 
 from ..redact import redact_provider_text
 from ._http import sse_json
@@ -91,13 +91,15 @@ class GeminiProvider:
     # converts them to the frame's pixels (commands.grid_to_frame).
     coordinate_space = "norm1000"
 
-    def __init__(self, model: str, api_key: str | None, base_url: str, thinking: dict | None | str = "auto"):
+    def __init__(
+        self, model: str, api_key: str | None, base_url: str, thinking: dict | None | Literal["auto"] = "auto"
+    ):
         self.model = model.removeprefix("models/")
         self.name = f"gemini:{self.model}"
         self._key = api_key
         self.base_url = base_url
         # Flash models think by default; for a control loop latency matters more.
-        self.thinking = default_thinking(self.model) if thinking == "auto" else thinking
+        self.thinking = default_thinking(self.model) if isinstance(thinking, str) else thinking
         self.timing = StreamTiming()
 
     async def stream(

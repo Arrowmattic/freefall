@@ -60,7 +60,7 @@ import re
 import time
 import unicodedata
 from dataclasses import dataclass
-from typing import Awaitable, Callable, Iterable, Sequence
+from typing import Awaitable, Callable, Iterable, Sequence, TypeGuard
 
 from ..commands import (
     Command,
@@ -1834,7 +1834,7 @@ class SafetyGate:
         return ""
 
     @staticmethod
-    def fast_field(el: object) -> bool:
+    def fast_field(el: object) -> TypeGuard[dict]:
         """An ordinary named text field the fast path may act on."""
         if not isinstance(el, dict):
             return False

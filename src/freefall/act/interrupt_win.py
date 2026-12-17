@@ -8,10 +8,15 @@ by the shared UserInputMonitor.handle logic.
 from __future__ import annotations
 
 import ctypes
+import sys
 import threading
 from ctypes import wintypes
 
 from .._win32 import OUR_TAG
+
+# Windows only (act/interrupt.py imports this module on win32 alone);
+# the assert also tells type checkers to check it only for Windows.
+assert sys.platform == "win32"
 
 WH_KEYBOARD_LL = 13
 WH_MOUSE_LL = 14

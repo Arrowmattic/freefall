@@ -200,7 +200,7 @@ class GeminiTranscription:
         t0 = time.perf_counter()
         resp = await client(self.base_url).post(
             f"{self.base_url}/models/{self.model}:generateContent",
-            headers={"x-goog-api-key": self._key, "content-type": "application/json"},
+            headers={"x-goog-api-key": self._key or "", "content-type": "application/json"},
             json=payload,
             timeout=httpx.Timeout(30.0),
         )

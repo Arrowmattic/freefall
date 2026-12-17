@@ -182,15 +182,15 @@ def match_ax(target: str, candidates: list[dict], threshold: float = 0.5) -> tup
     for _, c in group:
         counts[c.get("role", "")] = counts.get(c.get("role", ""), 0) + 1
     role = max(counts, key=lambda r: (counts[r], r in INTERACTIVE and r != "AXStaticText"))
-    group = sorted(
+    ordered = sorted(
         (c for _, c in group if c.get("role", "") == role), key=lambda c: (round(c.get("y", 0) / 8), c.get("x", 0))
     )
-    if not group:
+    if not ordered:
         return None
-    i = len(group) - 1 if ordinal == -1 else ordinal - 1
-    if i >= len(group):
+    i = len(ordered) - 1 if ordinal == -1 else ordinal - 1
+    if i >= len(ordered):
         return None
-    return group[i], best
+    return ordered[i], best
 
 
 class ProviderGrounder:
@@ -369,10 +369,10 @@ class Resolver:
                 break
             await self._wait_for_retry(target, previous, min(AX_POLL_S, remaining), seq)
         if cands and self.chooser is not None:
-            c = await self._choose(target, cands)
-            if c is not None:
+            chosen = await self._choose(target, cands)
+            if chosen is not None:
                 self.stats["ax_choice"] += 1
-                return self._found(c, "ax+choice", t0, 0.8)
+                return self._found(chosen, "ax+choice", t0, 0.8)
         frame = self.frame()
         if self.grounder is not None and frame is not None:
             try:

@@ -7,8 +7,10 @@ tell agent input from real user input, like kCGEventSourceUserData on macOS.
 from __future__ import annotations
 
 import ctypes
+import sys
 import time
 from ctypes import wintypes
+from typing import Any
 
 from .._win32 import OUR_TAG, ensure_dpi_aware
 from .events import OSEvent
@@ -188,8 +190,11 @@ class WindowsBackend:
     # 1,000 characters about 15 s, the Windows client's limit
     # (server/dispatch.py WINDOWS_DRIVE_TYPE_CHARS). Executor refuses longer.
     max_type_chars = 1_000
+    _user32: Any  # user32.dll through ctypes.WinDLL
 
     def __init__(self) -> None:
+        if sys.platform != "win32":
+            raise OSError("SendInput is available on Windows only")
         ensure_dpi_aware()
         self._user32 = ctypes.WinDLL("user32", use_last_error=True)
         self._user32.SendInput.argtypes = [wintypes.UINT, ctypes.POINTER(INPUT), ctypes.c_int]
@@ -201,7 +206,9 @@ class WindowsBackend:
         array = (INPUT * len(inputs))(*inputs)
         sent = self._user32.SendInput(len(inputs), array, ctypes.sizeof(INPUT))
         if sent != len(inputs):
-            err = ctypes.get_last_error()
+            err = 0
+            if sys.platform == "win32":
+                err = ctypes.get_last_error()
             raise OSError(
                 err or 1,
                 f"SendInput failed ({sent}/{len(inputs)} events); the target window may be elevated (UIPI)",

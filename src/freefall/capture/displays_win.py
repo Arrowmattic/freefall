@@ -10,10 +10,15 @@ from __future__ import annotations
 
 import ctypes
 import re
+import sys
 from ctypes import wintypes
 
 from .._win32 import ensure_dpi_aware
 from ..types import DisplayGeometry
+
+# Windows only (capture/displays.py imports this module on win32 alone);
+# the assert also tells type checkers to check it only for Windows.
+assert sys.platform == "win32"
 
 MONITORINFOF_PRIMARY = 1
 

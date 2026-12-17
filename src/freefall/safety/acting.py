@@ -24,11 +24,11 @@ from typing import Iterator
 try:
     import fcntl
 except ImportError:  # Windows: msvcrt.locking below instead
-    fcntl = None
+    fcntl = None  # type: ignore[assignment]
 try:
     import msvcrt
 except ImportError:  # macOS and Linux: fcntl.flock above
-    msvcrt = None
+    msvcrt = None  # type: ignore[assignment]
 
 FILE_NAME = "acting.lock"
 MESSAGE = (
@@ -64,7 +64,7 @@ def lock_path() -> Path:
 def _try_lock(fd: int) -> bool:
     if fcntl is not None:
         try:
-            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)  # type: ignore[attr-defined,unused-ignore]  # not Windows
         except BlockingIOError:
             return False
         return True

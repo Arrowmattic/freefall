@@ -134,20 +134,24 @@ class QuartzBackend:
             down = e.kind == "key_down"
             # A key goes up with the code and layer flags it went down with,
             # even if the layout changed while it was held.
-            code = self.down_codes.get(e.key)
-            extra = self.down_flags.get(e.key, 0)
+            key = e.key
+            assert key is not None  # plan_events gives every key event its key
+            code = self.down_codes.get(key)
+            extra = self.down_flags.get(key, 0)
             if code is None:
-                code, extra = self.character_stroke(e.key) if len(e.key) == 1 else (e.keycode, 0)
+                code, extra = self.character_stroke(key) if len(key) == 1 else (e.keycode, 0)
+            assert code is not None  # a key name longer than one character has a keycode
             ev = Q.CGEventCreateKeyboardEvent(self.source, code, down)
             self._post(ev, e.flags | extra)
             if down:
-                self.down_codes[e.key] = code
-                self.down_flags[e.key] = extra
+                self.down_codes[key] = code
+                self.down_flags[key] = extra
             else:
-                self.down_codes.pop(e.key, None)
-                self.down_flags.pop(e.key, None)
+                self.down_codes.pop(key, None)
+                self.down_flags.pop(key, None)
             return
         if e.kind == "unicode":
+            assert e.text is not None  # plan_events gives every unicode event its text
             for down in (True, False):
                 ev = Q.CGEventCreateKeyboardEvent(self.source, 0, down)
                 Q.CGEventKeyboardSetUnicodeString(ev, len(e.text.encode("utf-16-le")) // 2, e.text)

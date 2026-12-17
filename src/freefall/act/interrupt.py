@@ -25,7 +25,7 @@ class UserInputMonitor:
         killswitch: KillSwitch,
         # (kind, keycode, at): `at` is the event's time.monotonic.
         on_user_input: Callable[[str, int | None, float], None] | None = None,
-        on_kill: Callable[[], None] | None = None,
+        on_kill: Callable[[], object] | None = None,  # its return value is ignored
     ):
         self.killswitch = killswitch
         self.on_user_input = on_user_input
