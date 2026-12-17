@@ -891,7 +891,7 @@ def _bash_reading(text: str, cut: bool, legacy: bool = False) -> str:
                 continue
             if nxt == "(" and text.startswith("$((", i):
                 pairs = _paren_pairs(text) if pairs is None and not legacy else pairs
-                if legacy or _arithmetic(pairs, i + 1, limit):
+                if legacy or (pairs is not None and _arithmetic(pairs, i + 1, limit)):
                     stack.append(["ar", "", 0, limit, limit, 0, False, False, False])
                     out.append("$((")
                     i += 3
@@ -984,7 +984,7 @@ def _bash_reading(text: str, cut: bool, legacy: bool = False) -> str:
                 pairs = _paren_pairs(text) if pairs is None else pairs
             if c == '"':
                 stack.append(["dq", "", 0, limit, limit, 0, False, False, False])
-            elif dparen and (legacy or _arithmetic(pairs, i, limit)):
+            elif dparen and (legacy or (pairs is not None and _arithmetic(pairs, i, limit))):
                 stack.append(["ar", "", 0, limit, limit, 0, False, False, False])
                 out.append("((")
                 i += 2

@@ -16,7 +16,7 @@ import asyncio
 import re
 import time
 from dataclasses import dataclass
-from typing import Any, Awaitable, Callable
+from typing import Any, Awaitable, Callable, Coroutine
 
 from ..capture.ring import FrameRing
 from ..commands import POINTER, Command, parse_line
@@ -319,8 +319,10 @@ class Resolver:
         return usable[options.index(a.choice)] if a.choice in options else None
 
     async def _matching_table(self, target: str, previous: ElementTable | None) -> None:
+        elements = self.elements
+        assert elements is not None  # _wait_for_retry waits on tables only with a store
         while True:
-            previous = await self.elements.next_table(previous)
+            previous = await elements.next_table(previous)
             if match_ax(target, list(previous.elements.values())):
                 return
 
@@ -329,7 +331,7 @@ class Resolver:
         that matches (never act on its coordinates) or a changed screen frame
         after `seq` (public #71: the control usually appears with the frame,
         so the retry runs then instead of at the end of a fixed delay)."""
-        waits = []
+        waits: list[Coroutine[Any, Any, object]] = []
         if self.elements is not None:
             waits.append(self._matching_table(target, previous))
         if self.ring is not None:
