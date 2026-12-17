@@ -131,13 +131,16 @@ ignore = ["B905", "E741"]
 [tool.ruff.format]
 line-ending = "lf"
 
-# Type check in report-only mode (make ci-types prints the count, never fails)
-# until the count reaches zero; then make ci-lint runs it as a gate.
+# Type check: a gate in make ci-lint (make ci-types), run for Linux, macOS and
+# Windows. Any error fails it.
 [tool.mypy]
 python_version = "3.11"
 files = ["src/freefall"]
 ignore_missing_imports = true
 warn_unused_configs = true
+# Bodies of unannotated functions are not checked (mypy's default); this only
+# hides the note saying so, which would repeat on every run.
+disable_error_code = ["annotation-unchecked"]
 
 [tool.coverage.run]
 source = ["freefall"]
